@@ -31,7 +31,7 @@ public class UsuarioController {
     @PostMapping
     @Operation(summary = "Salvar usuário", description = "Salva um novo usuário no sistema")
     @ApiResponse(responseCode = "200", description = "Usuário salvo com sucesso")
-    @ApiResponse(responseCode = "400", description = "Usuário já cadastrado")
+    @ApiResponse(responseCode = "409", description = "Usuário já cadastrado")
     @ApiResponse(responseCode = "500", description = "Erro interno ao salvar usuário")
     public ResponseEntity<UsuarioResponseDTO> salvar(@RequestBody UsuarioRequestDTO usuarioDTO) {
         var usuarioSalvo = usuarioService.salvar(usuarioDTO);
@@ -43,6 +43,7 @@ public class UsuarioController {
     @ApiResponse(responseCode = "200", description = "Log in realizado com sucesso")
     @ApiResponse(responseCode = "404", description = "Usuário não encontrado")
     @ApiResponse(responseCode = "500", description = "Erro interno ao realizar login")
+    @ApiResponse(responseCode = "401", description = "Credenciais Inválidas")
     public String login(@RequestBody LoginDTO loginDTO) {
         return usuarioService.login(loginDTO);
     }
@@ -52,8 +53,10 @@ public class UsuarioController {
     @ApiResponse(responseCode = "200", description = "Usuário encontrado com sucesso")
     @ApiResponse(responseCode = "404", description = "Usuário não encontrado")
     @ApiResponse(responseCode = "500", description = "Erro interno ao buscar usuário")
+    @ApiResponse(responseCode = "401", description = "Usuário não autorizado")
     public ResponseEntity<UsuarioResponseDTO> buscarPorEmail(@RequestParam("email") String email,
-                                                             @RequestHeader(name = "Authorization", required = false) String token) {
+                                                             @RequestHeader(name = "Authorization", required = false)
+                                                             String token) {
         return ResponseEntity.ok(usuarioService.buscarPorEmail(email, token));
     }
 
@@ -62,6 +65,7 @@ public class UsuarioController {
     @ApiResponse(responseCode = "200", description = "Usuário deletado com sucesso")
     @ApiResponse(responseCode = "404", description = "Usuário não encontrado")
     @ApiResponse(responseCode = "500", description = "Erro interno ao deletar usuário")
+    @ApiResponse(responseCode = "401", description = "Usuário não autorizado")
     public ResponseEntity<Void> deletarPorEmail(@PathVariable String email,
                                                 @RequestHeader(name = "Authorization", required = false) String token) {
         usuarioService.deletarPorEmail(email, token);
@@ -73,8 +77,10 @@ public class UsuarioController {
     @ApiResponse(responseCode = "200", description = "Usuário atualizado com sucesso")
     @ApiResponse(responseCode = "404", description = "Usuário não encontrado")
     @ApiResponse(responseCode = "500", description = "Erro interno ao atualizar usuário")
+    @ApiResponse(responseCode = "401", description = "Usuário não autorizado")
     public ResponseEntity<UsuarioResponseDTO> atualizar(@RequestBody UsuarioRequestDTO usuarioDTO,
-                                                        @RequestHeader(name = "Authorization", required = false) String token) {
+                                                        @RequestHeader(name = "Authorization", required = false)
+                                                        String token) {
         var usuarioAtualizado = usuarioService.atualizar(token, usuarioDTO);
         return ResponseEntity.ok(usuarioAtualizado);
     }
@@ -84,9 +90,11 @@ public class UsuarioController {
     @ApiResponse(responseCode = "200", description = "Endereço atualizado com sucesso")
     @ApiResponse(responseCode = "404", description = "Endereço não encontrado")
     @ApiResponse(responseCode = "500", description = "Erro interno ao atualizar endereço")
+    @ApiResponse(responseCode = "401", description = "Usuário não autorizado")
     public ResponseEntity<EnderecoResponseDTO> atualizarEndereco(@RequestBody EnderecoRequestDTO enderecoDTO,
                                                                  @RequestParam("id") String id,
-                                                                 @RequestHeader(name = "Authorization", required = false) String token) {
+                                                                 @RequestHeader(name = "Authorization",
+                                                                         required = false) String token) {
         var enderecoAtualizado = usuarioService.atualizarEndereco(id, enderecoDTO, token);
         return ResponseEntity.ok(enderecoAtualizado);
     }
@@ -96,6 +104,7 @@ public class UsuarioController {
     @ApiResponse(responseCode = "200", description = "Telefone atualizado com sucesso")
     @ApiResponse(responseCode = "404", description = "Telefone não encontrado")
     @ApiResponse(responseCode = "500", description = "Erro interno ao atualizar telefone")
+    @ApiResponse(responseCode = "401", description = "Usuário não autorizado")
     public ResponseEntity<TelefoneResponseDTO> atualizarTelefone(@RequestBody TelefoneRequestDTO telefoneDTO,
                                                                  @RequestParam("id") String id,
                                                                  @RequestHeader(name = "Authorization", required = false) String token) {
@@ -107,7 +116,7 @@ public class UsuarioController {
     @Operation(summary = "Cadastrar endereço", description = "Cadastra um novo endereço para um usuário")
     @ApiResponse(responseCode = "200", description = "Endereço cadastrado com sucesso")
     @ApiResponse(responseCode = "404", description = "Usuário não encontrado")
-    @ApiResponse(responseCode = "500", description = "Erro interno ao cadastrar endereço")
+    @ApiResponse(responseCode = "401", description = "Usuário não autorizado")
     public ResponseEntity<EnderecoResponseDTO> cadastrarEndereco(@RequestBody EnderecoRequestDTO enderecoDTO
             , @RequestHeader(name = "Authorization", required = false) String token) {
         var enderecoCadastrado = usuarioService.cadastrarEndereco(enderecoDTO, token);
@@ -118,7 +127,7 @@ public class UsuarioController {
     @Operation(summary = "Cadastrar telefone", description = "Cadastra um novo telefone para um usuário")
     @ApiResponse(responseCode = "200", description = "Telefone cadastrado com sucesso")
     @ApiResponse(responseCode = "404", description = "Usuário não encontrado")
-    @ApiResponse(responseCode = "500", description = "Erro interno ao cadastrar telefone")
+    @ApiResponse(responseCode = "401", description = "Usuário não autorizado")
     public ResponseEntity<TelefoneResponseDTO> cadastrarTelefone(@RequestBody TelefoneRequestDTO telefoneDTO
             , @RequestHeader(name = "Authorization", required = false) String token) {
         var telefoneCadastrado = usuarioService.cadastrarTelefone(telefoneDTO, token);

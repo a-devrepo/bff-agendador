@@ -32,6 +32,7 @@ public class TarefaController {
     @Operation(summary = "Salvar tarefa", description = "Salva uma nova tarefa")
     @ApiResponse(responseCode = "200", description = "Tarefa salva com sucesso")
     @ApiResponse(responseCode = "500", description = "Erro interno ao salvar tarefa")
+    @ApiResponse(responseCode = "401", description = "Usuário não autorizado")
     public ResponseEntity<TarefaResponseDTO> salvar(@RequestBody TarefaRequestDTO tarefaDTO,
                                                     @RequestHeader(name = "Authorization", required = false) String token) {
         var tarefaSalva = tarefaService.salvar(tarefaDTO, token);
@@ -42,6 +43,7 @@ public class TarefaController {
     @Operation(summary = "Buscar por período", description = "Busca tarefas dentro de um período específico")
     @ApiResponse(responseCode = "200", description = "Tarefas encontradas com sucesso")
     @ApiResponse(responseCode = "500", description = "Erro interno ao buscar tarefas")
+    @ApiResponse(responseCode = "401", description = "Usuário não autorizado")
     public ResponseEntity<List<TarefaResponseDTO>> buscarTarefasAgendadasPorPeriodo(
             @RequestParam("dataInicial") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime dataInicial,
             @RequestParam("dataFinal") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime dataFinal,
@@ -54,6 +56,8 @@ public class TarefaController {
     @Operation(summary = "Buscar por email", description = "Busca tarefas pelo email do usuário")
     @ApiResponse(responseCode = "200", description = "Tarefas encontradas com sucesso")
     @ApiResponse(responseCode = "500", description = "Erro interno ao buscar tarefas")
+    @ApiResponse(responseCode = "404", description = "Email não encontrado")
+    @ApiResponse(responseCode = "401", description = "Usuário não autorizado")
     public ResponseEntity<List<TarefaResponseDTO>> buscarTarefasPorEmail(@RequestHeader(name = "Authorization",
             required = false) String token) {
         var tarefas = tarefaService.buscarTarefasAgendadasPorEmail(token);
@@ -64,6 +68,8 @@ public class TarefaController {
     @Operation(summary = "Deletar tarefa", description = "Deleta uma tarefa pelo ID")
     @ApiResponse(responseCode = "204", description = "Tarefa deletada com sucesso")
     @ApiResponse(responseCode = "500", description = "Erro interno ao deletar tarefa")
+    @ApiResponse(responseCode = "404", description = "Tarefa id não encontrado")
+    @ApiResponse(responseCode = "401", description = "Usuário não autorizado")
     public ResponseEntity<Void> deletarPorId(@RequestParam("id") String id,
                                              @RequestHeader(name = "Authorization", required = false) String token) {
         tarefaService.deletarPorId(id, token);
@@ -74,6 +80,8 @@ public class TarefaController {
     @Operation(summary = "Alterar status de notificação", description = "Altera o status de notificação da tarefa")
     @ApiResponse(responseCode = "200", description = "Status de notificação alterado com sucesso")
     @ApiResponse(responseCode = "500", description = "Erro interno ao alterar status de notificação")
+    @ApiResponse(responseCode = "404", description = "Tarefa id não encontrado")
+    @ApiResponse(responseCode = "401", description = "Usuário não autorizado")
     public ResponseEntity<TarefaResponseDTO> alterarStatusNotificacao(@RequestParam("status") StatusNotificacao status,
                                                                       @RequestParam("id") String id,
                                                                       @RequestHeader(name = "Authorization", required = false) String token) {
@@ -85,6 +93,8 @@ public class TarefaController {
     @Operation(summary = "Alterar tarefa", description = "Altera os dados de uma tarefa")
     @ApiResponse(responseCode = "200", description = "Tarefa alterada com sucesso")
     @ApiResponse(responseCode = "500", description = "Erro interno ao alterar tarefa")
+    @ApiResponse(responseCode = "404", description = "Tarefa id não encontrado")
+    @ApiResponse(responseCode = "401", description = "Usuário não autorizado")
     public ResponseEntity<TarefaResponseDTO> alterarTarefa(@RequestBody TarefaRequestDTO tarefaDTO,
                                                            @RequestParam("id") String id,
                                                            @RequestHeader(name = "Authorization", required = false) String token) {
