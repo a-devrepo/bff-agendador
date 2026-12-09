@@ -1,0 +1,17 @@
+services:
+  bff-agendador:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bff-agendador
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_APPLICATION_NAME: bff-agendador
+      SERVER_PORT: 8084
+      USUARIO_URL: localhost:8081/usuario
+      AGENDADOR_TAREFA_URL: localhost:8082/tarefa
+      NOTIFICACAO_URL: localhost:8083/email
+      CRON_HORARIO: "0 0/5 * * * ?"
+      USUARIO_EMAIL: ""
+      USUARIO_SENHA: ""
