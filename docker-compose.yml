@@ -1,0 +1,129 @@
+services:
+  bff-agendador:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bff-agendador
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_APPLICATION_NAME: bff-agendador
+      SERVER_PORT: 8084
+      USUARIO_URL: usuario:8081/usuario
+      AGENDADOR_TAREFA_URL: agendador-tarefas:8082/tarefa
+      NOTIFICACAO_URL: notificacao:8083/email
+      CRON_HORARIO: "0 0/5 * * * ?"
+      USUARIO_EMAIL: ""
+      USUARIO_SENHA: ""
+    depends_on:
+      - usuario
+      - notificacao
+      - agendador-tarefas
+    networks:
+      - app-agendador-tarefas-network
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: usuario-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dbusuario
+      POSTGRES_USER: devuser
+      POSTGRES_PASSWORD: devuser@2026
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devuser -d dbusuario"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-agendador-tarefas-network
+
+  usuario:
+    build: ../usuario
+    container_name: usuario-service
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/dbusuario
+      SPRING_DATASOURCE_USERNAME: devuser
+      SPRING_DATASOURCE_PASSWORD: devuser@2026
+      SERVER_PORT: 8081
+    ports:
+      - "8081:8081"
+    networks:
+      - app-agendador-tarefas-network
+
+  notificacao:
+    container_name: notificacao-service
+    build: ../notificacao
+    restart: unless-stopped
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_APPLICATION_NAME: notificacao
+      SERVER_PORT: "8083"
+      SPRING_MAIL_HOST: smtp.gmail.com
+      SPRING_MAIL_PORT: "587"
+      SPRING_MAIL_USERNAME: ac.jdev.11@gmail.com
+      SPRING_MAIL_PASSWORD: fsuiegowwchumzak
+      SPRING_MAIL_PROTOCOL: smtp
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_SOCKETFACTORY_PORT: "465"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_SOCKETFACTORY_CLASS: javax.net.ssl.SSLSocketFactory
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_SOCKETFACTORY_FALLBACK: "false"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: "true"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: "true"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_CONNECTIONTIMEOUT: "5000"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_TIMEOUT: "3000"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_WRITETIMEOUT: "5000"
+      ENVIO_MAIL_REMETENTE: ac.jdev.11@gmail.com
+      ENVIO_MAIL_NOMEREMETENTE: Java Dev
+      SPRING_THYMELEAF_ENABLE: "true"
+    networks:
+      - app-agendador-tarefas-network
+
+  agendador-tarefas:
+    build: ../agendador-tarefas
+    container_name: agendador-tarefas-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8082
+      USUARIO_URL: http://host.docker.internal:8081
+      MONGODB_URI: mongodb://admin:admin123@mongodb:27017/db_agendador?authSource=admin
+    ports:
+      - "8082:8082"
+    depends_on:
+      - mongodb
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - app-agendador-tarefas-network
+
+  mongodb:
+    image: mongo:8.0
+    container_name: mongodb-agendador
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+      MONGO_INITDB_DATABASE: db_agendador
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb-agendador-data:/data/db
+      - ./mongo-init:/docker-entrypoint-initdb.d
+    networks:
+      - app-agendador-tarefas-network
+
+
+volumes:
+  postgres_data:
+  mongodb-agendador-data:
+networks:
+  app-agendador-tarefas-network:
+    driver: bridge
